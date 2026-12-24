@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#101216"/>
+  <text x="512" y="500" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
+        font-weight="800" font-size="330" letter-spacing="-10"
+        fill="#ffb020">SP</text>
+  <text x="512" y="640" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
+        font-weight="700" font-size="68" letter-spacing="16"
+        fill="#f3f5f7">ARCHITECT</text>
+  <!-- Minimal sampler waveform: one small audio signature -->
+  <g fill="#ffb020">
+    <rect x="441" y="688" width="5" height="14" rx="2.5" opacity="0.65"/>
+    <rect x="455" y="680" width="5" height="30" rx="2.5" opacity="0.85"/>
+    <rect x="469" y="670" width="5" height="50" rx="2.5"/>
+    <rect x="483" y="684" width="5" height="22" rx="2.5" opacity="0.85"/>
+    <rect x="497" y="676" width="5" height="38" rx="2.5"/>
+    <rect x="511" y="666" width="5" height="58" rx="2.5"/>
+    <rect x="525" y="686" width="5" height="18" rx="2.5" opacity="0.8"/>
+    <rect x="539" y="674" width="5" height="42" rx="2.5"/>
+    <rect x="553" y="682" width="5" height="26" rx="2.5" opacity="0.8"/>
+    <rect x="567" y="690" width="5" height="10" rx="2.5" opacity="0.6"/>
+  </g>
+</svg>

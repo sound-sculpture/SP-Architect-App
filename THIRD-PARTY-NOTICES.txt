@@ -1,0 +1,52 @@
+SP ARCHITECT — THIRD-PARTY NOTICES
+=================================
+
+SP Architect is free software, licensed under the GNU General Public License
+v3.0 or later (see LICENSE and NOTICE). The application bundle includes the
+following third-party components. Their licences remain in force.
+
+SP-404MK2 USB protocol
+----------------------
+SparkyMK2 (TuscanPL)
+  Copyright TuscanPL and contributors.
+  Licence: GPL-3.0-or-later
+  https://github.com/TuscanPL/SparkyMK2
+  The SP-404MK2 serial protocol and file API implementation in desktop/ and
+  android-app/ is based on SparkyMK2. The protocol/file-format notes in
+  SparkyMK2 docs/re/ were also used as documentation.
+
+Runtime libraries bundled in the web application
+------------------------------------------------
+React 19.3.0 — MIT
+React DOM 19.3.0 — MIT
+JSZip 3.10.2 — MIT or GPL-3.0-or-later (this distribution uses MIT)
+Lucide 0.546.0 (lucide-react) — ISC
+
+Desktop runtime
+---------------
+Electron 38.8.6 — MIT
+Chromium — BSD-style (see the Chromium licence text in the Electron framework)
+Node.js — MIT
+
+Build-time tools (not shipped as source in the app bundle)
+----------------------------------------------------------
+TypeScript (Apache-2.0), Vite (MIT), Tailwind CSS (MIT), esbuild (MIT),
+Autoprefixer (MIT), PostCSS (MIT).
+
+Fonts
+-----
+Chakra Petch, JetBrains Mono and Inter are distributed under the SIL Open Font
+License 1.1 by their respective authors.
+
+Other format references
+-----------------------
+ConvertWithMoss (LGPL-3.0) — RFPD/RFWV format documentation
+gsterlin/sp404mk2-tools — PADCONF observations
+ciscoittech/sp404mk2-sample-agent — RFPD/RFWV observations
+MatthewCallis/super-pads (MIT), Uttori data-tools — SP-404SX/A PAD_INFO.BIN
+Roland SP-404 OG / SP-303 — community analysis and test-card dumps
+
+No warranty
+-----------
+These components are provided "as is", without warranty of any kind.
+See each project's licence for the exact terms.

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SP Architect</string>
+    <string name="title_activity_main">SP Architect</string>
+    <string name="package_name">com.sparchitect.app</string>
+    <string name="custom_url_scheme">com.sparchitect.app</string>
+</resources>

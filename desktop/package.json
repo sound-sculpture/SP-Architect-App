@@ -1,0 +1,8 @@
+{
+  "name": "sp-architect",
+  "productName": "SP Architect",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "license": "GPL-3.0-or-later"
+}

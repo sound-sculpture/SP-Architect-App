@@ -1,0 +1,37 @@
+# Dépendances
+node_modules/
+
+# Artefacts de build
+dist/
+build/
+*.tsbuildinfo
+
+# Livrables et archives (jamais dans l'historique)
+*.zip
+*.sha256
+*.dmg
+*.app/
+*.tar.gz
+
+# Système
+.DS_Store
+._*
+Thumbs.db
+
+# Divers local
+*.log
+.env
+.env.*
+
+# Android build / secrets
+android-app/node_modules/
+android-app/www/
+android-app/android/.gradle/
+android-app/android/local.properties
+android-app/android/keystore.properties
+android-app/android/keystore/
+android-app/android/app/build/
+android-app/android/build/
+android-app/keystore/
+*.jks
+*.keystore

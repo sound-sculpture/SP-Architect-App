@@ -1,0 +1,8 @@
+{
+  "appId": "com.sparchitect.app",
+  "appName": "SP Architect",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
