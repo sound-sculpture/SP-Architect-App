@@ -72,7 +72,7 @@ class Mk2AndroidBridge {
     this.lastReadTrace = null;
     this.lastListTrace = null;
     this.padWriteLog = [];
-    this.appVersion = '1.0.0-v13';
+    this.appVersion = '1.0.0-v14';
   }
 
   _linkHealthy() {
