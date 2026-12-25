@@ -1,0 +1,78 @@
+name: Windows smoke test (published ZIP)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag of the Windows ZIP (e.g. v1.0.1)"
+        required: true
+        default: "v1.0.1"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-smoke:
+    runs-on: windows-latest
+    steps:
+      - name: Download and inspect the published Windows ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = '${{ inputs.version }}'
+          $url = "https://github.com/sound-sculpture/SP-Architect-releases/releases/download/$tag/SP-Architect-Windows-x64-portable.zip"
+          $zip = "$env:RUNNER_TEMP\SP-Architect-Windows-x64-portable.zip"
+          $dest = "$env:RUNNER_TEMP\spa-win"
+          curl.exe -L --fail --retry 3 -sS -o $zip $url
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          $size = (Get-Item $zip).Length
+          Write-Host "Windows runner : $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version)"
+          Write-Host "ZIP SHA256     : $hash"
+          Write-Host "ZIP size       : $size bytes"
+          Expand-Archive -Path $zip -DestinationPath $dest -Force
+          $app = Join-Path $dest 'SP Architect'
+          $exe = Join-Path $app 'SP Architect.exe'
+          if (-not (Test-Path $exe)) { throw "missing SP Architect.exe" }
+          Write-Host "Files:"
+          Get-ChildItem $app | Select-Object Name, Length | Format-Table -AutoSize | Out-String | Write-Host
+          $js = Get-ChildItem (Join-Path $app 'resources\app\dist\assets') -Filter 'index-*.js' | Select-Object -First 1
+          if (-not $js) { throw "missing web bundle" }
+          $content = Get-Content $js.FullName -Raw
+          foreach ($needle in @('GPL-3.0-or-later', 'SP-Architect-App', 'SparkyMK2')) {
+            if ($content -notmatch [regex]::Escape($needle)) { throw "payload missing: $needle" }
+          }
+          Write-Host "Payload license/credits strings: OK"
+
+      - name: Launch the app with SP_SMOKE=1 (real Windows runner)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = "$env:RUNNER_TEMP\spa-win\SP Architect"
+          $exe = Join-Path $dir 'SP Architect.exe'
+          $out = "$env:RUNNER_TEMP\spa-smoke.out.log"
+          $err = "$env:RUNNER_TEMP\spa-smoke.err.log"
+          $sw = [System.Diagnostics.Stopwatch]::StartNew()
+          $p = Start-Process -FilePath $exe -ArgumentList '--no-sandbox', '--enable-logging=stderr' `
+            -WorkingDirectory $dir -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          if (-not $p.WaitForExit(45000)) {
+            try { $p.Kill() } catch {}
+            Write-Host '--- stdout'; if (Test-Path $out) { Get-Content $out }
+            Write-Host '--- stderr'; if (Test-Path $err) { Get-Content $err -Tail 80 }
+            throw 'timeout: app did not exit within 45s'
+          }
+          $sw.Stop()
+          $exit = $p.ExitCode
+          Write-Host ("exit={0} elapsed={1:n1}s" -f $exit, $sw.Elapsed.TotalSeconds)
+          $stdout = if ((Test-Path $out) -and ((Get-Item $out).Length -gt 0)) { Get-Content $out -Raw } else { '' }
+          Write-Host '--- stdout'; if ($stdout) { Write-Host $stdout }
+          Write-Host '--- stderr tail'; if (Test-Path $err) { Get-Content $err -Tail 40 }
+          if ($exit -ne 0) { throw "app exited with code $exit" }
+          if (($stdout -match 'window-ready') -and ($stdout -match 'smoke-ok')) {
+            Write-Host 'SMOKE_OK (stdout markers)'
+          } elseif ($sw.Elapsed.TotalSeconds -ge 3.0) {
+            Write-Host 'SMOKE_OK (clean exit after window-load delay; GUI stdout was not captured)'
+          } else {
+            throw 'app exited too early and smoke markers are missing'
+          }
+        env:
+          SP_SMOKE: '1'
