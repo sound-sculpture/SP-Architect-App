@@ -1,0 +1,88 @@
+name: Linux beta
+
+# Manual only: this workflow must never touch the macOS/iOS/Windows/Android
+# release jobs. It builds the Linux x86_64 artifacts and nothing else.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version shown in the app and in the artifact names"
+        required: false
+        default: "1.0.1"
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ github.event.inputs.version || '1.0.0-beta.10' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --no-frozen-lockfile
+
+      - name: Build web bundle
+        env:
+          VITE_APP_VERSION: ${{ env.VERSION }}
+          VITE_APP_BUILD: linux-${{ github.run_number }}
+        run: bun run build
+
+      - name: Download Electron and appimagetool
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 \
+            -o "$RUNNER_TEMP/electron.zip" \
+            https://github.com/electron/electron/releases/download/v38.8.6/electron-v38.8.6-linux-x64.zip
+          curl -L --fail --retry 3 \
+            -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+
+      - name: Install Linux runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb libgtk-3-0 libnss3 libxss1 libxtst6 libatspi2.0-0 \
+            libsecret-1-0 libgbm1 libasound2
+
+      - name: Package AppImage, deb and tar.gz
+        env:
+          ELECTRON_ZIP: ${{ runner.temp }}/electron.zip
+          APPIMAGE_TOOL: ${{ runner.temp }}/appimagetool
+          OUT_DIR: ${{ github.workspace }}/out
+        run: bash HARNESSES/linux/package-linux.sh
+
+      - name: Test installed .deb and AppImage
+        run: |
+          set -euo pipefail
+          sudo dpkg -i out/SP-Architect-Linux-x86_64-*.deb || sudo apt-get -f install -y
+          dpkg -s sp-architect | grep -E 'Status|Version'
+          test -f /lib/udev/rules.d/99-sp-architect.rules
+          xvfb-run -a env SP_SMOKE=1 sp-architect --no-sandbox --disable-gpu > /tmp/deb-smoke.log 2>&1 || { cat /tmp/deb-smoke.log; exit 1; }
+          grep -q smoke-ok /tmp/deb-smoke.log
+          echo "deb smoke OK"
+          chmod +x out/SP-Architect-Linux-x86_64-*.AppImage
+          xvfb-run -a env SP_SMOKE=1 out/SP-Architect-Linux-x86_64-*.AppImage --appimage-extract-and-run --disable-gpu > /tmp/appimage-smoke.log 2>&1 || { cat /tmp/appimage-smoke.log; exit 1; }
+          grep -q smoke-ok /tmp/appimage-smoke.log
+          echo "AppImage smoke OK"
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp-architect-linux-${{ env.VERSION }}
+          path: |
+            out/SP-Architect-Linux-x86_64-*.AppImage
+            out/SP-Architect-Linux-x86_64-*.deb
+            out/SP-Architect-Linux-x86_64-*.tar.gz
+            out/99-sp-architect.rules
+            out/SHA256SUMS.txt
+          if-no-files-found: error
